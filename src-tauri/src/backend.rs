@@ -1,5 +1,6 @@
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
+use std::net::TcpListener;
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
@@ -101,19 +102,30 @@ pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(bundled)
 }
 
-fn free_port(port: u16) {
+/// Stops stale backends by image name, then waits up to 10 s for the port.
+/// Returns false if something else holds it. Never kills by port: the holder may
+/// be an unrelated program (TAURI_PRODUCTION_PITFALLS.md section 15).
+fn free_port(port: u16, stale_images: &[&str]) -> bool {
     #[cfg(windows)]
     {
-        let script = format!(
-            "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue \
-            | ForEach-Object {{ taskkill /F /PID `$_.OwningProcess /T 2>$null }}"
-        );
-        let _ = Command::new("powershell.exe")
-            .args(["-NoProfile", "-Command", &script])
-            .stdout(Stdio::null()).stderr(Stdio::null())
-            .status();
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        for image in stale_images {
+            let _ = Command::new("taskkill.exe")
+                .args(["/F", "/T", "/IM", image])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .status();
+        }
+    }
+    for _ in 0..20 {
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return true;
+        }
         thread::sleep(Duration::from_millis(500));
     }
+    false
 }
 
 fn stop_managed_child(state: &BackendProcess) {
@@ -125,7 +137,11 @@ fn stop_managed_child(state: &BackendProcess) {
 
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
     stop_managed_child(state);
-    free_port(BACKEND_PORT);
+    if !free_port(BACKEND_PORT, &[BACKEND_NAME, BACKEND_TAG]) {
+        let msg = format!("Port {BACKEND_PORT} is in use by another program; backend not started");
+        log_line(&app, &msg);
+        return Err(msg);
+    }
 
     let backend_path = materialize_backend(&app)?;
     let workdir = app
@@ -225,5 +241,38 @@ fn watch_backend_stream<R: std::io::Read + Send + 'static>(stream: R, app: AppHa
             ready = true;
             let _ = app.emit("backend-status", "ready");
         }
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn free_port_reports_a_port_held_by_another_program_and_spares_it() {
+        // The holder is this test process: if free_port killed by port, the test would die.
+        let holder = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let port = holder.local_addr().unwrap().port();
+        assert!(!free_port(port, &["splatmaker-test-no-such.exe"]));
+    }
+
+    #[test]
+    fn free_port_stops_a_stale_backend() {
+        let image = "splatmaker-test-stale.exe";
+        let exe = std::env::temp_dir().join(image);
+        fs::copy(r"C:\Windows\System32\PING.EXE", &exe).unwrap();
+        let mut stale = Command::new(&exe)
+            .args(["-n", "60", "127.0.0.1"])
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        let port = TcpListener::bind(("127.0.0.1", 0)).unwrap().local_addr().unwrap().port();
+        let freed = free_port(port, &[image]);
+        let stopped = stale.try_wait().unwrap().is_some();
+        let _ = stale.kill();
+        let _ = stale.wait();
+        let _ = fs::remove_file(&exe);
+        assert!(freed);
+        assert!(stopped);
     }
 }

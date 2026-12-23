@@ -5,6 +5,7 @@
 - Changed: the installed app's backend port is now 11284 (was 11259). The fleet registry lost the `splatmaker-native` row on 2026-11-03 and later gave 11259 to devcraft, whose mobile companion listens there. Installed copies keep using 11259 until a new installer is built and installed.
 - Security (BUG-120): any website could call the backend from the user's browser, including `/mcp` and `POST /api/shutdown`. The CORS regex matched every domain, and CORS does not stop a simple POST anyway. Only the server's own origins are accepted now (dashboard :11092, the backend's own port, the Tauri app); requests from other origins get 403. Clients that send no `Origin` header (MCP clients, curl) work as before.
 - Changed: opening the dashboard under a LAN or Tailscale host name now needs that origin in `SPLATMAKER_ALLOWED_ORIGINS` (see `docs/CONFIGURATION.md`).
+- Fixed: at start the installed app never stopped a leftover backend from an earlier run, and it reported the backend as healthy when another program held its port. It now stops its own leftover backend (by program name, never by port) and reports an error if the port is still taken.
 
 ## 0.4.0 — 2026-11-01 — first real end-to-end splat
 
