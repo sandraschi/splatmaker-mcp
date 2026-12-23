@@ -1,5 +1,11 @@
 # BUILD_LOG — splatmaker-mcp NSIS installer (running record)
 
+## 2026-12-23 - operator port 11259 -> 11284 (source only, no installer built)
+
+The fleet registry had reassigned 11259 to devcraft. New claim: `splatmaker-mcp-native`
+11283/11284. The 11259 mentions further down are history. The next installer build needs a
+CUA smoke run on 11284.
+
 ## 2026-11-01 — v0.4.0 FIRST REAL END-TO-END SPLAT (mock data, real pipeline)
 
 Job `0fb0758f-af17-444f-abbd-1974187c84c8` via live MCP `tools/call`:

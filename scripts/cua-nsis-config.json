@@ -1,5 +1,5 @@
 {
-	"backend_port": 11259,
+	"backend_port": 11284,
 	"product_name": "Splatmaker MCP",
 	"health_path": "/api/health",
 	"diagnostics_path": "/api/v1/diagnostics",

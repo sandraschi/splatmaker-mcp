@@ -16,7 +16,7 @@ pub struct BackendProcess(pub Mutex<Option<Child>>);
 // must never share the dev backend port 11091 — the operator's free_port
 // would kill the developer's backend on launch and vice versa.
 const BACKEND_NAME: &str = "splatmaker-mcp-backend.exe";
-const BACKEND_PORT: u16 = 11259;
+const BACKEND_PORT: u16 = 11284;
 const BACKEND_TAG: &str = "splatmaker-mcp-backend-x86_64-pc-windows-msvc.exe";
 // ENV names match what the Python entry points actually honor:
 // __main__.main() reads MCP_PORT/MCP_HOST, run_server.py reads

@@ -104,8 +104,8 @@ def test_refused_requests_are_in_the_request_log(client):
 
 
 def test_backend_on_another_port_accepts_that_port(shutdowns):
-    with TestClient(main_mod.build_http_app(port=11259)) as c:
-        own = c.get("/api/health", headers={"Origin": "http://127.0.0.1:11259"})
+    with TestClient(main_mod.build_http_app(port=11284)) as c:
+        own = c.get("/api/health", headers={"Origin": "http://127.0.0.1:11284"})
         assert own.status_code == 200
 
 

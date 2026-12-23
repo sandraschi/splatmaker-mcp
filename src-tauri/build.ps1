@@ -10,21 +10,21 @@ Write-Host "=== ${RepoName} Tauri Release Build ===" -ForegroundColor Cyan
 
 # Step 0: Verify prod API contract BEFORE building (dev Vite proxy masks these;
 # dist/ has no proxy, so a wrong port here means "Failed to fetch" in NSIS).
-Write-Host "-> [0/5] API contract check (operator port 11259)..." -ForegroundColor Yellow
+Write-Host "-> [0/5] API contract check (operator port 11284)..." -ForegroundColor Yellow
 $apiFile = Join-Path $Root "webapp\src\lib\api.ts"
 $apiContent = Get-Content $apiFile -Raw
 if ($apiContent -match '127\.0\.0\.1:(\d+)') {
     $apiPort = [int]$Matches[1]
-    if ($apiPort -ne 11259) {
-        throw "API_BASE in webapp/src/lib/api.ts points at port $apiPort, but the operator backend serves on 11259 (side-by-side rule: never the dev port 11091). Fix before building."
+    if ($apiPort -ne 11284) {
+        throw "API_BASE in webapp/src/lib/api.ts points at port $apiPort, but the operator backend serves on 11284 (side-by-side rule: never the dev port 11091). Fix before building."
     }
     Write-Host "  API_BASE port: $apiPort (operator backend) OK" -ForegroundColor Green
 } else {
     throw "API_BASE absolute backend URL not found in webapp/src/lib/api.ts - Tauri WebView has no Vite proxy."
 }
 $tauriConf = Get-Content "$PSScriptRoot\tauri.conf.json" -Raw
-if ($tauriConf -notmatch 'http://127\.0\.0\.1:11259') {
-    throw "tauri.conf.json CSP connect-src does not include http://127.0.0.1:11259."
+if ($tauriConf -notmatch 'http://127\.0\.0\.1:11284') {
+    throw "tauri.conf.json CSP connect-src does not include http://127.0.0.1:11284."
 }
 Write-Host "  CSP connect-src includes operator port OK" -ForegroundColor Green
 
