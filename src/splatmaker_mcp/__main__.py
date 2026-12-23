@@ -16,6 +16,7 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from splatmaker_mcp.security import OriginGuard, allowed_origins
 from splatmaker_mcp.server import (
     _LOG_RING,
     BACKEND_PORT,
@@ -282,7 +283,7 @@ async def _job_status(request: Request):
     return JSONResponse({"job_id": job.id, "status": job.status, "message": job.message})
 
 
-def build_http_app():
+def build_http_app(port: int = BACKEND_PORT):
     """Starlette app: /api/health (fleet contract) + FastMCP's own /mcp mount.
     Starlette chosen per STARLETTE_NO_PYDANTIC_STANDARD - this server's REST
     surface (health + job status) doesn't yet earn FastAPI/Swagger; revisit
@@ -295,22 +296,17 @@ def build_http_app():
     404s despite the route object existing in the returned list).
     """
     starlette_app = mcp.http_app(path="/mcp")
-    # Fleet CORS standard: explicit origins + unconditional regex for
-    # Tailscale/LAN, plus the Tauri WebView schemes. Never allow_origins=["*"].
+    # Explicit origins only (WEBAPP_SOTA_STANDARDS section VII, BUG-120): never
+    # allow_origins=["*"] and no host-name regex. OriginGuard also covers /mcp.
+    origins = allowed_origins(port)
     starlette_app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://127.0.0.1:11092",
-            "http://localhost:11092",
-            "tauri://localhost",
-            "http://tauri.localhost",
-            "https://tauri.localhost",
-        ],
-        allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[a-z0-9-]+(\.[a-z0-9-]+)*)(:\d+)?",
+        allow_origins=origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    starlette_app.add_middleware(OriginGuard, origins=origins)
     starlette_app.add_route("/api/health", _health)
     starlette_app.add_route("/api/status", _status)
     starlette_app.add_route("/api/capabilities", _capabilities)
@@ -360,7 +356,7 @@ def main() -> None:
         # during scaffold verification). This is simpler and version-independent.
         asyncio.run(_register_with_hub())
 
-        app = build_http_app()
+        app = build_http_app(port)
         uvicorn.run(app, host="127.0.0.1", port=port)
     else:
         mcp.run()  # stdio transport

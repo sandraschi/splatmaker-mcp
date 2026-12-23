@@ -1,5 +1,10 @@
 # CHANGELOG (latest release only - see git log for full history)
 
+## Unreleased
+
+- Security (BUG-120): any website could call the backend from the user's browser, including `/mcp` and `POST /api/shutdown`. The CORS regex matched every domain, and CORS does not stop a simple POST anyway. Only the server's own origins are accepted now (dashboard :11092, the backend's own port, the Tauri app); requests from other origins get 403. Clients that send no `Origin` header (MCP clients, curl) work as before.
+- Changed: opening the dashboard under a LAN or Tailscale host name now needs that origin in `SPLATMAKER_ALLOWED_ORIGINS` (see `docs/CONFIGURATION.md`).
+
 ## 0.4.0 — 2026-11-01 — first real end-to-end splat
 
 - PROVEN: full pipeline `from_images` → COLMAP (10/24 synthetic views registered) → `ns-train splatfacto` 15000 iters on RTX 4090 → `ns-export gaussian-splat` → `export/splat.ply` (**41 MB, 174,024 Gaussians**) via live MCP `tools/call` against the real backend, job `0fb0758f` `done` in the real SQLite store. Result in depot: `~/.splatmaker-mcp/jobs/0fb0758f-*/export/splat.ply`.
