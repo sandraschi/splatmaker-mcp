@@ -19,13 +19,14 @@ Self-hosted Gaussian-splat generation (Nerfstudio/Splatfacto) as a Fleet MCP ser
 
 - `SPLATMAKER_MAX_ITERATIONS` (default 15000, half of Nerfstudio's 30000 default — deliberate).
 - `SPLATMAKER_HOST` / `SPLATMAKER_PORT` (also honors `MCP_PORT`), `SPLATMAKER_LOG_LEVEL`.
+- `SPLATMAKER_ALLOWED_ORIGINS`: extra browser origins (LAN, Tailscale); others get 403 (`security.py`).
 - Engine extra: `uv sync --extra engine` (torch+CUDA, nerfstudio, gsplat). Base install runs; engine calls honestly report `not_implemented` without it.
 - See `.env.example` (template) and `docs/CONFIGURATION.md`.
 
 ## Key files
 
 - `docs/TOOLS.md` (tool + REST reference), `docs/TROUBLESHOOTING.md`, `docs/DEVELOPMENT.md`, `llms-full.txt`.
-- Tests: `uv run --extra dev pytest` (8 tests). Lint: `uv run --extra dev ruff check src tests`. Web type: `bun x tsc --noEmit -p webapp`.
+- Tests: `uv run --extra dev pytest` (37 tests). Lint: `uv run --extra dev ruff check src tests`. Web type: `bun x tsc --noEmit -p webapp`.
 
 
 ## Fleet rules: line endings and branches

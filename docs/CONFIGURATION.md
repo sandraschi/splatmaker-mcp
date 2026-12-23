@@ -7,6 +7,7 @@ All configuration is via environment variables (see `.env.example` — copy to `
 | `SPLATMAKER_MAX_ITERATIONS` | `15000` | `ns-train splatfacto --max-num-iterations`. Half of Nerfstudio's own 30000 default — deliberate tradeoff: full default is tuned for research-grade quality over unattended speed. Raise toward 30000 when quality matters more than turnaround. |
 | `SPLATMAKER_HOST` | `127.0.0.1` | HTTP bind host (`run_server.py` / Tauri sidecar). |
 | `SPLATMAKER_PORT` | `11091` | HTTP bind port. `MCP_PORT` is honored as a fallback. Fleet registry pair is 11091 backend / 11092 frontend. |
+| `SPLATMAKER_ALLOWED_ORIGINS` | (empty) | Extra browser origins that may call the backend, separated by commas or spaces, e.g. `http://goliath:11092` for the dashboard under a LAN or Tailscale host name. Every other foreign origin gets 403. |
 | `SPLATMAKER_LOG_LEVEL` | `info` | uvicorn log level for the sidecar. |
 | `SPLATMAKER_JOBS_DB` | `~/.splatmaker-mcp/jobs.db` | SQLite job-store override (tests set this to a tmp file; set it manually to relocate the store). |
 | `MCP_PORT` / `MCP_HOST` | `11091` / `127.0.0.1` | HTTP transport selection for `python -m splatmaker_mcp` (also honors `--http`/`--port` flags) and the Tauri sidecar spawn. |

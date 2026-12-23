@@ -6,7 +6,7 @@ Self-hosted, zero-marginal-cost Gaussian-splat generation, wrapping one of sever
 
 ## Status honesty
 
-This is v0.4.0. What is real: the FastMCP 3.2+ server, dual transport (stdio for Claude Desktop/Cursor, streamable HTTP on /mcp for the webapp and fleet hub), the splat_generate portmanteau tool's full schema and SQLite-backed job tracking, the splat_engine_status introspection tool, the server_shutdown tool (matches POST /api/shutdown), the /api/health, /api/status, /api/capabilities, /api/jobs endpoints plus POST /api/jobs/status, the webapp (Dashboard, Generate, Jobs), CORS per fleet standard with a same-origin webapp, and a passing test suite (8 tests).
+This is v0.4.0. What is real: the FastMCP 3.2+ server, dual transport (stdio for Claude Desktop/Cursor, streamable HTTP on /mcp for the webapp and fleet hub), the splat_generate portmanteau tool's full schema and SQLite-backed job tracking, the splat_engine_status introspection tool, the server_shutdown tool (matches POST /api/shutdown), the /api/health, /api/status, /api/capabilities, /api/jobs endpoints plus POST /api/jobs/status, the webapp (Dashboard, Generate, Jobs), CORS per fleet standard with a same-origin webapp, and a passing test suite (37 tests).
 
 What is not yet real: a full end-to-end training run against real capture data (needs Sandra's own photos/video of a real space - Nerfstudio's demo datasets are blocked by an external Google permission issue). No MCPB bundle yet. No Chat/Skills/Help/Logs webapp pages yet.
 
@@ -46,7 +46,7 @@ No arguments. `@mcp.tool(app=True)` Prefab card with engine state + job counts b
 - POST /api/llm/chat {model, messages, system?} - Ollama chat passthrough (non-streaming)
 - POST /api/shutdown - orderly exit (200 immediately, process exits ~500ms later)
 
-CORS: explicit origins (dev frontend :11092, Tauri schemes) + LAN/Tailscale regex. Webapp uses same-origin /api via the vite proxy; absolute backend URL only inside Tauri.
+CORS: explicit origins only (dev frontend :11092, the backend's own port, Tauri schemes, plus SPLATMAKER_ALLOWED_ORIGINS); requests from other origins get 403, /mcp included. Webapp uses same-origin /api via the vite proxy; absolute backend URL only inside Tauri.
 
 ## Critical downstream integration note: no collision mesh
 

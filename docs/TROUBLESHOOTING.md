@@ -14,7 +14,7 @@ On this machine `localhost` can resolve to a path that misses the bound socket; 
 
 ## Dashboard says unreachable but curl is fine
 
-curl never exercises the browser CORS path. Check the vite proxy (`/api/*` → `:11091`) and the `Origin` the tab actually sends — absolute backend URLs only work from `localhost` tabs or the Tauri gate. See `__main__.py` CORSMiddleware origins.
+curl never exercises the browser CORS path. Check the vite proxy (`/api/*` → `:11091`) and the `Origin` the tab actually sends - absolute backend URLs only work from `localhost` tabs or the Tauri gate. A 403 `Origin not allowed` means the tab's origin is not in `security.py`; for a LAN or Tailscale host name set `SPLATMAKER_ALLOWED_ORIGINS`.
 
 ## Nerfstudio demo datasets fail with Google permission/quota errors
 
