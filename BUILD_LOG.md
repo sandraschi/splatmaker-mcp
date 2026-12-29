@@ -1,5 +1,21 @@
 # BUILD_LOG — splatmaker-mcp NSIS installer (running record)
 
+## 2026-12-29 - v0.4.0 test build with the BUG-136 fix (not released)
+
+Built with `src-tauri/build.ps1`; the app code is that of `231b7f6`. `Splatmaker MCP_0.4.0_x64-setup.exe`,
+54.0 MB, sha256 `b247edf3ac4a60c24ea98bdead1bb938340e80f7ba80b06417ac3e5c74d9fa07`. No build failures.
+
+- **Windows Sandbox test passed** (`mcp-central-docs/scripts/sandbox/test-installer.ps1`, update from the published
+  0.3.0): after closing the window 0 backend processes are left within about 1 s. The published 0.3.0 left 2 in the same
+  run. A start after a crash replaces the old server, on port 11284. CUA smoke test v30: 13/13, all 11 pages opened.
+- Phase 1 audit A-J, read in the code: own port 11284 in shell, frontend and CSP; no relative API calls; hooks stop both
+  programs; no `.env` in the installer; exit ends the backend tree on `Exit` and `ExitRequested`.
+- BUG-139 does not apply: tauri-build 2.7.4 links the C runtime by default; the app exe does not import `vcruntime140.dll`.
+- `cua-smoke.py` was v16, which could pass without opening every page (BUG-140); now v30. `bridge_ok_text` is now
+  "engine not configured", which is what a PC without the GPU engine shows.
+- Open: the POSTINSTALL hook calls `install-mcp-clients.ps1 -Interactive`. The script has no such parameter and needs
+  `-Name`, so registration in Cursor / Claude Desktop does nothing. Found by reading the code.
+
 ## 2026-12-23 - operator port 11259 -> 11284 (source only, no installer built)
 
 The fleet registry had reassigned 11259 to devcraft. New claim: `splatmaker-mcp-native`
