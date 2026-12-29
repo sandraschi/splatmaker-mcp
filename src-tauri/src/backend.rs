@@ -128,8 +128,22 @@ fn free_port(port: u16, stale_images: &[&str]) -> bool {
     false
 }
 
-fn stop_managed_child(state: &BackendProcess) {
+/// Stops the backend with its whole process tree: the PyInstaller onefile exe is only a
+/// launcher, and killing it alone leaves the real server running (BUG-136).
+pub fn stop_managed_child(state: &BackendProcess) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            // Before kill(): once the launcher is gone, /T cannot find the server through it.
+            let _ = Command::new("taskkill.exe")
+                .args(["/F", "/T", "/PID", &child.id().to_string()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(CREATE_NO_WINDOW)
+                .status();
+        }
         let _ = child.kill();
         let _ = child.wait();
     }
@@ -254,6 +268,26 @@ mod tests {
         let holder = TcpListener::bind(("127.0.0.1", 0)).unwrap();
         let port = holder.local_addr().unwrap().port();
         assert!(!free_port(port, &["splatmaker-test-no-such.exe"]));
+    }
+
+    #[test]
+    fn stop_managed_child_stops_the_server_behind_the_launcher() {
+        // cmd is the launcher, ping the server. ping holds the pipe, so it ends only when ping does.
+        let mut launcher = Command::new("cmd.exe")
+            .args(["/C", "ping -n 20 127.0.0.1"])
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut out = BufReader::new(launcher.stdout.take().unwrap());
+        let mut line = String::new();
+        while !line.contains("127.0.0.1") {
+            line.clear();
+            assert!(out.read_line(&mut line).unwrap() > 0, "ping did not start");
+        }
+        let start = std::time::Instant::now();
+        stop_managed_child(&BackendProcess(Mutex::new(Some(launcher))));
+        let _ = std::io::copy(&mut out, &mut std::io::sink());
+        assert!(start.elapsed() < Duration::from_secs(10), "server outlived the launcher");
     }
 
     #[test]
