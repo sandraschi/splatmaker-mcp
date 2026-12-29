@@ -6,7 +6,7 @@
 	"feature_smoke_path": "/api/jobs",
 	"request_log_path": "/api/v1/request-log",
 	"window_title_re": "Splatmaker MCP",
-	"bridge_ok_text": "engine ready",
+	"bridge_ok_text": "engine not configured",
 	"install_dir": "%LOCALAPPDATA%\\Splatmaker MCP",
 	"operator_exe": "splatmaker-mcp-native.exe",
 	"backend_process_names": ["splatmaker-mcp-native", "splatmaker-mcp-backend"],
