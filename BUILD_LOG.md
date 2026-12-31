@@ -12,7 +12,14 @@ Replaces the build of 2026-12-29. No build failures.
 - The hook's command lines were run against a temporary home folder: registers, keeps entries of other installs, removes
   its own entry again.
 - The smoke test in `build.ps1` left a backend on port 11999 after each build (only the outer process was killed). Fixed.
-- **Open: the installer itself has not been run yet.** The Windows Sandbox test of 2026-12-29 was for the older build.
+- **Windows Sandbox test passed** (`test-installer.ps1`, update from 0.3.0): 0 backend processes after closing, also after
+  a crash start; CUA smoke 13/13, all 11 pages.
+- Registration checked in a second sandbox run with Claude Desktop and Cursor folders present, installed with `/S`: the
+  Claude entry points to the installed exe with `MCP_TRANSPORT=stdio`, a foreign Cursor entry stays, uninstall removes only
+  our entry, `/NOMCP` registers nothing. The same exe answers initialize, tools/list and a tool call over stdio.
+- Not seen yet: the installer page with the checkbox (`/S` skips it), and a real AI client starting the server.
+- A message that starts with a UTF-8 BOM gets "Internal Server Error" over stdio. Windows PowerShell 5.1 sends one; a test
+  written in it must not.
 
 ## 2026-12-29 - v0.4.0 test build with the BUG-136 fix (not released)
 
