@@ -5,7 +5,7 @@
 - `src/splatmaker_mcp/server.py` — FastMCP tools, `SplatBackend` (ns-process-data → ns-train splatfacto → ns-export gaussian-splat), SQLite job store.
 - `src/splatmaker_mcp/__main__.py` - dual transport + Starlette REST (`/api/*`, `/mcp`).
 - `src/splatmaker_mcp/security.py` - allowed browser origins and the check that answers 403 to all others.
-- `run_server.py` — PyInstaller/Tauri sidecar. HTTP-only by design; do not add stdio fallback (the Tauri backend spawns it expecting a bound port).
+- `run_server.py` - PyInstaller/Tauri sidecar. HTTP by default, because the Tauri app expects a bound port; stdio only with `MCP_TRANSPORT=stdio`, which the installer sets when it registers the exe in AI tools.
 - `webapp/` — Vite React dashboard (:11092). Same-origin `/api` via proxy; Tauri gate in `src/lib/api.ts`.
 - `src-tauri/` — Tauri shell (NSIS target). Backend versions are pinned to the package version (0.2.0).
 

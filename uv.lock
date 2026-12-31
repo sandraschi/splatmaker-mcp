@@ -3649,6 +3649,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
     { name = "httpx" },
+    { name = "prefab-ui" },
     { name = "pydantic" },
     { name = "starlette" },
     { name = "uvicorn" },
@@ -3683,6 +3684,7 @@ requires-dist = [
     { name = "fastmcp", specifier = ">=3.4.4,<4" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "nerfstudio", marker = "extra == 'engine'", specifier = ">=1.1" },
+    { name = "prefab-ui", specifier = ">=0.21" },
     { name = "prefab-ui", marker = "extra == 'dev'", specifier = ">=0.21" },
     { name = "pydantic", specifier = ">=2.0" },
     { name = "pyinstaller", marker = "extra == 'dev'", specifier = ">=6.0" },

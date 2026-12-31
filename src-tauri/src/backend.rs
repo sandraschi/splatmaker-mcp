@@ -180,6 +180,8 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .env(ENV_PORT, BACKEND_PORT.to_string())
         .env(ENV_HOST, "127.0.0.1")
         .env(ENV_TAURI, "1")
+        // A system-wide MCP_TRANSPORT=stdio must not reach the backend: the app needs the port.
+        .env("MCP_TRANSPORT", "http")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
