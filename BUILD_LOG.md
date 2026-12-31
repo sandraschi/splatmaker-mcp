@@ -1,5 +1,20 @@
 # BUILD_LOG — splatmaker-mcp NSIS installer (running record)
 
+## 2026-12-31 - v0.4.0 release candidate, built from 5726617
+
+- `splatmaker-mcp-0.4.0-setup.exe`, sha256 `65a6253857cc5e9e5ce23c1812e9181ac33558c07d739e707af6be67d771d8ff`
+- `splatmaker-mcp-0.4.0.mcpb` (= `splatmaker-mcp.mcpb`), sha256 `da3e5f45df994b6d4cc9a5dd0a27c7713bf1df61ee0ca3dc777c84cc63255f5c`
+
+Replaces the test build below. No build failures. `check-release-gate.ps1 -Local` passes. The tag must point at 5726617.
+
+- The bundle lacked `prefab-ui`: the launch check passed (4 tools listed), but calling `show_status_card` failed. A
+  handshake does not prove that the tools work; the three read-only tools were called in the new bundle and the new exe.
+- `mcpb-pack.ps1` refuses to pack while a `.bak` file lies in `mcpb/`, and leaves the old bundle in `dist/`.
+- Installer window in Windows Sandbox: checkbox page seen, on by default. On: registered in Claude Desktop and Cursor,
+  removed by the uninstaller. Off: nothing registered.
+- Standard sandbox test: passed, 13/13 CUA phases, update from 0.3.0. The first run was cut off when its sandbox was
+  closed from outside at 19:14 (Hyper-V log: "was turned off"); the repeat with the same file passed.
+
 ## 2026-12-31 - v0.4.0 test build with working AI client registration (not released)
 
 `Splatmaker MCP_0.4.0_x64-setup.exe`, sha256 `89fab1d827b7034116becb52550caa8094681a25098b0de26e46221967f41ffc`.
