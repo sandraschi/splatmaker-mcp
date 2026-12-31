@@ -1,5 +1,19 @@
 # BUILD_LOG — splatmaker-mcp NSIS installer (running record)
 
+## 2026-12-31 - v0.4.0 test build with working AI client registration (not released)
+
+`Splatmaker MCP_0.4.0_x64-setup.exe`, sha256 `89fab1d827b7034116becb52550caa8094681a25098b0de26e46221967f41ffc`.
+Replaces the build of 2026-12-29. No build failures.
+
+- Registration follows the fleet standard now (`tauri_nsis_building.md`, "MCP client registration"): shared
+  `mcp-clients.nsh`, installer page through the patched Tauri template, shared `install-mcp-clients.ps1` with `-OwnedOnly`.
+- The packaged backend always started as HTTP server; it now honours `MCP_TRANSPORT=stdio`. New build gate: stdio
+  handshake with the frozen exe (4 tools).
+- The hook's command lines were run against a temporary home folder: registers, keeps entries of other installs, removes
+  its own entry again.
+- The smoke test in `build.ps1` left a backend on port 11999 after each build (only the outer process was killed). Fixed.
+- **Open: the installer itself has not been run yet.** The Windows Sandbox test of 2026-12-29 was for the older build.
+
 ## 2026-12-29 - v0.4.0 test build with the BUG-136 fix (not released)
 
 Built with `src-tauri/build.ps1`; the app code is that of `231b7f6`. `Splatmaker MCP_0.4.0_x64-setup.exe`,

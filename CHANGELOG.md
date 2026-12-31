@@ -7,6 +7,8 @@
 - Changed: opening the dashboard under a LAN or Tailscale host name now needs that origin in `SPLATMAKER_ALLOWED_ORIGINS` (see `docs/CONFIGURATION.md`).
 - Fixed: at start the installed app never stopped a leftover backend from an earlier run, and it reported the backend as healthy when another program held its port. It now stops its own leftover backend (by program name, never by port) and reports an error if the port is still taken.
 - Fixed (BUG-136): closing the installed app left its backend server running. The app now stops the backend with all its child processes when it is closed.
+- Fixed: the installer never registered the app in AI tools, because it called the registration script with a parameter that does not exist. It now shows a page with a checkbox (on by default) and registers the installed backend in Claude Desktop, Cursor, Antigravity, Windsurf, OpenCode and Claude Code, if they are installed. `/NOMCP` skips this. Uninstalling removes the entry. An existing `splatmaker-mcp` entry that starts another copy is neither changed nor removed.
+- Fixed: the packaged backend ignored `MCP_TRANSPORT=stdio` and always started as an HTTP server, so AI tools could not have used it.
 
 ## 0.4.0 — 2026-11-01 — first real end-to-end splat
 

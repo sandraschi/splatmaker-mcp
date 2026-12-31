@@ -1,4 +1,4 @@
-"""PyInstaller entrypoint for splatmaker-mcp HTTP sidecar."""
+"""PyInstaller entrypoint for the splatmaker-mcp backend: HTTP by default, stdio on MCP_TRANSPORT=stdio."""
 
 from __future__ import annotations
 
@@ -24,7 +24,13 @@ if str(base / "src") not in sys.path:
 os.environ.setdefault("MCP_TRANSPORT", "http")
 
 if __name__ == "__main__":
-    from splatmaker_mcp.__main__ import build_http_app
+    from splatmaker_mcp.__main__ import build_http_app, main
+
+    # The installer registers this exe in AI apps with MCP_TRANSPORT=stdio; the
+    # desktop app starts it without that variable and gets HTTP.
+    if os.environ["MCP_TRANSPORT"].lower() == "stdio":
+        main()
+        sys.exit(0)
 
     host = os.environ.get("SPLATMAKER_HOST", "127.0.0.1")
     port = int(os.environ.get("SPLATMAKER_PORT", os.environ.get("MCP_PORT", "11091")))

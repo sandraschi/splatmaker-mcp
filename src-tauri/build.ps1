@@ -4,6 +4,7 @@ $RepoName = Split-Path -Leaf $Root
 $Triple = "x86_64-pc-windows-msvc"
 $ResourceDir = "$PSScriptRoot\resources"
 $DevDir = "$PSScriptRoot\binaries"
+$FleetScripts = "$(Split-Path -Parent $Root)\mcp-central-docs\scripts"
 New-Item -ItemType Directory -Force -Path $ResourceDir, $DevDir | Out-Null
 
 Write-Host "=== ${RepoName} Tauri Release Build ===" -ForegroundColor Cyan
@@ -133,12 +134,17 @@ if (Test-Path $specFile) {
         throw "Frozen backend crashed on launch (exit $($testProc.ExitCode)):`n$crash"
     }
     if (-not $up) {
-        $testProc.Kill()
+        taskkill.exe /F /T /PID $testProc.Id | Out-Null
         throw "Frozen backend never served /api/health on ${testPort} within 120s."
     }
     Write-Host "  Frozen backend smoke test PASSED (/api/health ok)" -ForegroundColor Green
-    $testProc.Kill(); $testProc.Dispose()
+    # /T: the onefile exe runs the server in a child process, which Kill() leaves behind.
+    taskkill.exe /F /T /PID $testProc.Id | Out-Null; $testProc.Dispose()
     Remove-Item "$Root\dist\pyi-crash.log" -Force -ErrorAction SilentlyContinue
+
+    # Gate 3: the installer registers this exe in AI apps with MCP_TRANSPORT=stdio.
+    & "$Root\.venv\Scripts\python.exe" "$FleetScripts\mcp-stdio-probe.py" $frozenExe
+    if ($LASTEXITCODE -ne 0) { throw "Frozen backend failed the stdio MCP handshake" }
     Pop-Location
 } else {
     throw "Backend spec file not found at $specFile - create ${RepoName}-backend.spec before building NSIS installer. Without it, PyInstaller cannot produce the backend binary."
@@ -161,13 +167,13 @@ if (Test-Path $envExample) {
 } else {
     Write-Host "  WARNING: .env.example not found at repo root" -ForegroundColor DarkYellow
 }
-$mcpClients = "$Root\scripts\install-mcp-clients.ps1"
-if (Test-Path $mcpClients) {
-    Copy-Item $mcpClients "$ResourceDir\install-mcp-clients.ps1" -Force
-    Write-Host "  Bundled install-mcp-clients.ps1" -ForegroundColor Green
-} else {
-    Write-Host "  WARNING: scripts/install-mcp-clients.ps1 missing - hook will skip registration" -ForegroundColor DarkYellow
-}
+Copy-Item "$Root\scripts\install-mcp-clients.ps1" "$ResourceDir\install-mcp-clients.ps1" -Force
+Write-Host "  Bundled install-mcp-clients.ps1" -ForegroundColor Green
+
+# Installer template with the "Register in AI tools" page. Without it the installer registers without asking.
+$cliVersion = ((npx --yes @tauri-apps/cli --version) -split ' ')[-1]  # the CLI that builds; its template must match
+if ($LASTEXITCODE -ne 0) { throw "Could not read the Tauri CLI version" }
+& "$FleetScripts\patch-nsis-template.ps1" -OutFile "$PSScriptRoot\windows\installer.nsi" -CliVersion $cliVersion
 
 # Step 4: Single NSIS installer
 Write-Host "-> [4/5] Tauri NSIS bundle..." -ForegroundColor Yellow
@@ -188,7 +194,7 @@ if (Test-Path $vcvars) {
 } else {
     Write-Host "  WARNING: vcvars64.bat not found - link.exe may be missing" -ForegroundColor DarkYellow
 }
-npx @tauri-apps/cli build --bundles nsis
+npx --yes @tauri-apps/cli build --bundles nsis
 if ($LASTEXITCODE -ne 0) { throw "Tauri build failed with exit code $LASTEXITCODE" }
 Pop-Location
 

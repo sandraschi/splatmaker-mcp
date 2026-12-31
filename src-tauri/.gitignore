@@ -2,3 +2,4 @@ resources/*.exe
 binaries/*.exe
 target/
 gen/
+windows/installer.nsi
