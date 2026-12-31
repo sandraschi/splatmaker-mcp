@@ -25,6 +25,7 @@ Add to `claude_desktop_config.json`:
 
 (replace `<BUNDLE_DIR>` with the unpacked bundle directory)
 
-No API keys. The engine extra (`uv sync --extra engine`) is needed for real
-generation; without it the server reports `verified: missing` and explains
-the install. Full docs: README.md in the repo.
+No API keys. Real generation needs Nerfstudio, COLMAP and ffmpeg, which are
+not in this bundle; without them the server reports `verified: missing`. The
+bundle finds `ns-train` and `ns-process-data` on the `PATH`. Setup steps:
+https://github.com/sandraschi/splatmaker-mcp/blob/main/INSTALL.md

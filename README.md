@@ -2,7 +2,27 @@
 
 **Self-hosted, zero-marginal-cost Gaussian-splat generation.** The FOSS alternative to worldlabs-mcp's Marble API — point it at a video or a set of images, get a navigable 3D Gaussian-splat world back, run entirely on local hardware (RTX 4090).
 
-**Status: v0.4.0, engine implemented AND verified.** Server shell, tool schemas, job tracking, fleet health/registration contract, 11-page webapp, AND the real Nerfstudio/Splatfacto subprocess pipeline are all real and working — `ns-train --help` exits 0 (nerfstudio 1.1.4, verified 2026-11-01; earlier that day the CLI was broken by missing deps and the status check lied — now the server proves it with a cached `--help` probe). `uv sync --extra engine` installs torch+CUDA/nerfstudio/gsplat (verified on Goliath 2026-07-13: torch 2.6.0+cu124, CUDA true, RTX 4090 detected, gsplat 1.0.0). What's genuinely still pending: a full end-to-end training run against real capture data — nerfstudio's own Google Drive-hosted demo datasets are currently blocked by an external permission/quota issue on Google's end (not our code, tried two different capture names, same failure both times), so mechanical CLI/pipeline verification (flags checked against real `--help` output, executables confirmed present, control flow unit-tested, 8/8 passing) is done, but a real photorealistic splat hasn't been produced yet. That was always the plan anyway — needs Sandra's own real photos/video, same "get real reference material before writing the wrapper" discipline as vcv-rack-mcp's reference patches and Boomy's Leash's ARKit survey.
+## Install
+
+**Windows desktop app (with the dashboard):** download `splatmaker-mcp-0.4.0-setup.exe` from
+[Releases](https://github.com/sandraschi/splatmaker-mcp/releases/latest) and run it. The installer is
+unsigned, so Windows SmartScreen may warn you: click **More info**, then **Run anyway**. It can also
+register the server in Claude Desktop, Cursor and other AI tools (checkbox in the installer).
+
+**Claude Desktop only:** install [uv](https://docs.astral.sh/uv/), download `splatmaker-mcp-0.4.0.mcpb`
+from the same page and drag it onto Claude.
+
+**The engine is a separate install.** Neither download contains Nerfstudio, COLMAP or ffmpeg. Without them
+the app starts and shows what is missing, but it cannot generate splats. You need an NVIDIA GPU with CUDA.
+Steps: [INSTALL.md](INSTALL.md#engine-setup-nerfstudio-decided-2026-07-13).
+
+Running from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## Status
+
+**v0.4.0, engine implemented AND verified on generated images.** Server shell, tool schemas, job tracking, fleet health/registration contract, 11-page webapp, AND the real Nerfstudio/Splatfacto subprocess pipeline are all real and working. A full run on 24 generated views produced a 174,024-Gaussian `.ply` file (2026-11-01, RTX 4090).
+
+What's genuinely still pending: a full end-to-end training run against real capture data, so no photorealistic splat has been produced yet. That needs Sandra's own real photos/video. How the engine was verified, and why Nerfstudio's demo datasets could not be used: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#engine-verification-history).
 
 ## Why this exists
 
@@ -95,7 +115,7 @@ Sub-documents: `INSTALL.md`, `CHANGELOG.md`, `llms-full.txt`,
 
 ## Quick start
 
-See `INSTALL.md`. Short version: `uv sync`, then `uv run splatmaker-mcp` (stdio) or `uv run splatmaker-mcp --http` (HTTP on :11091).
+Install it as described under [Install](#install), then ask your AI tool for the engine status. From a source checkout: `uv run splatmaker-mcp` (stdio) or `uv run splatmaker-mcp --http` (HTTP on :11091), see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 Claude Desktop one-liner (installs the latest `.mcpb` release bundle):
 

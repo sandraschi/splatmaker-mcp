@@ -7,7 +7,11 @@
 - `src/splatmaker_mcp/security.py` - allowed browser origins and the check that answers 403 to all others.
 - `run_server.py` - PyInstaller/Tauri sidecar. HTTP by default, because the Tauri app expects a bound port; stdio only with `MCP_TRANSPORT=stdio`, which the installer sets when it registers the exe in AI tools.
 - `webapp/` — Vite React dashboard (:11092). Same-origin `/api` via proxy; Tauri gate in `src/lib/api.ts`.
-- `src-tauri/` — Tauri shell (NSIS target). Backend versions are pinned to the package version (0.2.0).
+- `src-tauri/` - Tauri shell (NSIS target). `Cargo.toml` and `tauri.conf.json` carry the package version.
+
+## Run from source
+
+`uv sync`, then `uv run splatmaker-mcp` (stdio) or `uv run splatmaker-mcp --http` (HTTP on :11091). Full steps, including the engine: [INSTALL.md](../INSTALL.md).
 
 ## Commands
 
@@ -19,6 +23,16 @@ just fmt          # ruff format src tests
 ```
 
 Webapp: `bun install` once, then `bun run dev` (in `webapp/`). Typecheck: `bun x tsc --noEmit -p webapp`.
+
+## Engine verification history
+
+Moved here from the README on 2026-12-31.
+
+- `ns-train --help` exits 0 (nerfstudio 1.1.4, verified 2026-11-01; earlier that day the CLI was broken by missing deps and the status check lied - now the server proves it with a cached `--help` probe).
+- `uv sync --extra engine` installs torch+CUDA/nerfstudio/gsplat (verified on Goliath 2026-07-13: torch 2.6.0+cu124, CUDA true, RTX 4090 detected, gsplat 1.0.0).
+- Mechanical CLI/pipeline verification was done first: flags checked against real `--help` output, executables confirmed present, control flow unit-tested (8/8 passing at that time).
+- Full run on generated images 2026-11-01, job `0fb0758f`: 24 views, 10 registered by COLMAP, 15000 iterations, 41 MB `.ply` with 174,024 Gaussians.
+- Still pending: a run against real capture data. Nerfstudio's own Google Drive-hosted demo datasets were blocked by an external permission/quota issue on Google's end (not our code, tried two different capture names, same failure both times). That was always the plan anyway: it needs Sandra's own real photos/video, same "get real reference material before writing the wrapper" discipline as vcv-rack-mcp's reference patches and Boomy's Leash's ARKit survey.
 
 ## Conventions (fleet)
 
